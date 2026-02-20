@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plugin Documentation</title>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+        h1 {
+            border-bottom: 2px solid #2196f3;
+            padding-bottom: 10px;
+            color: #1976d2;
+        }
+        h2 {
+            margin-top: 30px;
+            color: #1976d2;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 5px;
+        }
+        h3 {
+            margin-top: 20px;
+            color: #424242;
+        }
+        h4 {
+            color: #616161;
+        }
+        a {
+            color: #2196f3;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        pre {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        pre code {
+            background: none;
+            padding: 0;
+        }
+        blockquote {
+            border-left: 4px solid #2196f3;
+            margin: 0;
+            padding-left: 15px;
+            color: #666;
+            background: #f5f9fc;
+            padding: 10px 15px;
+            border-radius: 4px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 15px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #2196f3;
+            color: white;
+            font-weight: 600;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        ul, ol {
+            padding-left: 25px;
+        }
+        li {
+            margin: 5px 0;
+        }
+        strong {
+            font-weight: 600;
+            color: #1976d2;
+        }
+        .mermaid {
+            text-align: center;
+            margin: 20px 0;
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+<h1 id="batch-local-blastp-analysis-docker">Batch Local BLASTP Analysis (Docker)</h1>
+<h2 id="installation">Installation</h2>
+<p><a href="cauldron://install?repo=https%3A%2F%2Fgithub.com%2Fnoatgnu%2Fbatch-local-blastp-docker-plugin">⬇️ <strong>Click here to install in Cauldron</strong></a></p>
+<blockquote>
+<p><strong>Repository</strong>: <code>https://github.com/noatgnu/batch-local-blastp-docker-plugin</code></p>
+</blockquote>
+<p><strong>Manual installation:</strong></p>
+<ol>
+<li>Open Cauldron</li>
+<li>Go to <strong>Plugins</strong> → <strong>Install from Repository</strong></li>
+<li>Paste: <code>https://github.com/noatgnu/batch-local-blastp-docker-plugin</code></li>
+<li>Click <strong>Install</strong></li>
+</ol>
+<p><strong>ID</strong>: <code>batch-local-blastp-docker</code><br>
+<strong>Version</strong>: 1.0.0<br>
+<strong>Category</strong>: proteomics<br>
+<strong>Author</strong>: Toan Phung</p>
+<h2 id="description">Description</h2>
+<p>Performs batch BLASTP analysis on peptide sequences against user-provided protein databases. Containerized version with NCBI BLAST+ included. Supports FASTA files or URLs, creates BLAST databases automatically, and aggregates results.</p>
+<h2 id="runtime">Runtime</h2>
+<ul>
+<li>
+<p><strong>Environments</strong>: <code>docker</code></p>
+</li>
+<li>
+<p><strong>Entrypoint</strong>: <code>blastp_runner.py</code></p>
+</li>
+</ul>
+<h2 id="inputs">Inputs</h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Label</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Visibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>peptide_file</code></td>
+<td>Peptide Sequences File</td>
+<td>file</td>
+<td>Yes</td>
+<td>-</td>
+<td>Always visible</td>
+</tr>
+<tr>
+<td><code>sequence_column</code></td>
+<td>Sequence Column</td>
+<td>text</td>
+<td>No</td>
+<td>Stripped.Sequence</td>
+<td>Always visible</td>
+</tr>
+<tr>
+<td><code>database_fasta</code></td>
+<td>Database FASTA File</td>
+<td>file</td>
+<td>No</td>
+<td>-</td>
+<td>Always visible</td>
+</tr>
+<tr>
+<td><code>database_url</code></td>
+<td>Database URL</td>
+<td>text</td>
+<td>No</td>
+<td>-</td>
+<td>Always visible</td>
+</tr>
+<tr>
+<td><code>database_name</code></td>
+<td>Database Name</td>
+<td>text</td>
+<td>No</td>
+<td>custom_db</td>
+<td>Always visible</td>
+</tr>
+<tr>
+<td><code>evalue</code></td>
+<td>E-value Threshold</td>
+<td>number (min: 0, max: 10, step: 0)</td>
+<td>No</td>
+<td>0.001</td>
+<td>Always visible</td>
+</tr>
+<tr>
+<td><code>max_hits</code></td>
+<td>Max Hits per Query</td>
+<td>number (min: 1, max: 100, step: 1)</td>
+<td>No</td>
+<td>10</td>
+<td>Always visible</td>
+</tr>
+<tr>
+<td><code>min_identity</code></td>
+<td>Minimum Identity (%)</td>
+<td>number (min: 0, max: 100, step: 1)</td>
+<td>No</td>
+<td>0</td>
+<td>Always visible</td>
+</tr>
+<tr>
+<td><code>num_threads</code></td>
+<td>Number of Threads</td>
+<td>number (min: 1, max: 32, step: 1)</td>
+<td>No</td>
+<td>4</td>
+<td>Always visible</td>
+</tr>
+</tbody>
+</table>
+<h3 id="input-details">Input Details</h3>
+<h4 id="peptide-sequences-file-peptide-file">Peptide Sequences File (<code>peptide_file</code>)</h4>
+<p>File containing peptide sequences to search</p>
+<h4 id="sequence-column-sequence-column">Sequence Column (<code>sequence_column</code>)</h4>
+<p>Column name containing peptide sequences</p>
+<h4 id="database-fasta-file-database-fasta">Database FASTA File (<code>database_fasta</code>)</h4>
+<p>Local FASTA file to use as BLAST database. Supports uncompressed (.fasta, .fa, .faa) or gzip-compressed (.gz) files. Either this or Database URL must be provided.</p>
+<h4 id="database-url-database-url">Database URL (<code>database_url</code>)</h4>
+<p>URL to download FASTA file (supports .gz compressed files). Either this or Database FASTA File must be provided.</p>
+<ul>
+<li><strong>Placeholder</strong>: <code>https://ftp.uniprot.org/pub/databases/uniprot/...</code></li>
+</ul>
+<h4 id="database-name-database-name">Database Name (<code>database_name</code>)</h4>
+<p>Name for the created BLAST database</p>
+<h4 id="e-value-threshold-evalue">E-value Threshold (<code>evalue</code>)</h4>
+<p>Maximum E-value for reported hits</p>
+<h4 id="max-hits-per-query-max-hits">Max Hits per Query (<code>max_hits</code>)</h4>
+<p>Maximum number of hits to report per query sequence</p>
+<h4 id="minimum-identity--min-identity">Minimum Identity (%) (<code>min_identity</code>)</h4>
+<p>Filter out hits below this percent identity</p>
+<h4 id="number-of-threads-num-threads">Number of Threads (<code>num_threads</code>)</h4>
+<p>Number of threads for BLASTP execution</p>
+<h2 id="outputs">Outputs</h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>File</th>
+<th>Type</th>
+<th>Format</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aggregated_results</code></td>
+<td><code>aggregated_results.tsv</code></td>
+<td>data</td>
+<td>tsv</td>
+<td>All BLAST hits with parsed annotations</td>
+</tr>
+<tr>
+<td><code>top_hits</code></td>
+<td><code>top_hits.tsv</code></td>
+<td>data</td>
+<td>tsv</td>
+<td>Best hit per query sequence (by bit score)</td>
+</tr>
+<tr>
+<td><code>high_confidence</code></td>
+<td><code>high_identity_hits.tsv</code></td>
+<td>data</td>
+<td>tsv</td>
+<td>Hits with 70% or higher identity</td>
+</tr>
+<tr>
+<td><code>summary_report</code></td>
+<td><code>summary_report.txt</code></td>
+<td>report</td>
+<td>txt</td>
+<td>Summary statistics and analysis report</td>
+</tr>
+<tr>
+<td><code>gene_summary</code></td>
+<td><code>gene_summary.tsv</code></td>
+<td>data</td>
+<td>tsv</td>
+<td>Top genes ranked by hit count</td>
+</tr>
+</tbody>
+</table>
+<h2 id="usage">Usage</h2>
+<h3 id="via-ui">Via UI</h3>
+<ol>
+<li>Navigate to <strong>proteomics</strong> → <strong>Batch Local BLASTP Analysis (Docker)</strong></li>
+<li>Fill in the required inputs</li>
+<li>Click <strong>Run Analysis</strong></li>
+</ol>
+<h3 id="via-plugin-system">Via Plugin System</h3>
+<pre><code class="language-typescript">const jobId = await pluginService.executePlugin('batch-local-blastp-docker', {
+  // Add parameters here
+});
+</code></pre>
+
+</body>
+</html>

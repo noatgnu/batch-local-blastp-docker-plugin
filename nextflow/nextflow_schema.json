@@ -1,0 +1,88 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema",
+    "title": "Batch Local BLASTP Analysis (Docker) pipeline parameters",
+    "description": "Performs batch BLASTP analysis on peptide sequences against user-provided protein databases. Containerized version with NCBI BLAST+ included. Supports FASTA files or URLs, creates BLAST databases automatically, and aggregates results.",
+    "type": "object",
+    "definitions": {
+        "plugin_parameters": {
+            "title": "Plugin parameters",
+            "description": "Parameters for the Batch Local BLASTP Analysis (Docker) plugin.",
+            "type": "object",
+            "properties": {
+                "database_fasta": {
+                    "type": "string",
+                    "description": "Local FASTA file to use as BLAST database. Supports uncompressed (.fasta, .fa, .faa) or gzip-compressed (.gz) files. Either this or Database URL must be provided.",
+                    "format": "file-path"
+                },
+                "database_name": {
+                    "type": "string",
+                    "description": "Name for the created BLAST database",
+                    "default": "custom_db"
+                },
+                "database_url": {
+                    "type": "string",
+                    "description": "URL to download FASTA file (supports .gz compressed files). Either this or Database FASTA File must be provided."
+                },
+                "evalue": {
+                    "type": "number",
+                    "description": "Maximum E-value for reported hits",
+                    "default": 0.001
+                },
+                "max_hits": {
+                    "type": "number",
+                    "description": "Maximum number of hits to report per query sequence",
+                    "default": 10
+                },
+                "min_identity": {
+                    "type": "number",
+                    "description": "Filter out hits below this percent identity",
+                    "default": 0
+                },
+                "num_threads": {
+                    "type": "number",
+                    "description": "Number of threads for BLASTP execution",
+                    "default": 4
+                },
+                "peptide_file": {
+                    "type": "string",
+                    "description": "File containing peptide sequences to search",
+                    "format": "file-path"
+                },
+                "sequence_column": {
+                    "type": "string",
+                    "description": "Column name containing peptide sequences",
+                    "default": "Stripped.Sequence"
+                }
+            }
+        }
+    },
+    "properties": {
+        "database_fasta": {
+            "$ref": "#/definitions/plugin_parameters/properties/database_fasta"
+        },
+        "database_name": {
+            "$ref": "#/definitions/plugin_parameters/properties/database_name"
+        },
+        "database_url": {
+            "$ref": "#/definitions/plugin_parameters/properties/database_url"
+        },
+        "evalue": {
+            "$ref": "#/definitions/plugin_parameters/properties/evalue"
+        },
+        "max_hits": {
+            "$ref": "#/definitions/plugin_parameters/properties/max_hits"
+        },
+        "min_identity": {
+            "$ref": "#/definitions/plugin_parameters/properties/min_identity"
+        },
+        "num_threads": {
+            "$ref": "#/definitions/plugin_parameters/properties/num_threads"
+        },
+        "peptide_file": {
+            "$ref": "#/definitions/plugin_parameters/properties/peptide_file"
+        },
+        "sequence_column": {
+            "$ref": "#/definitions/plugin_parameters/properties/sequence_column"
+        }
+    }
+}

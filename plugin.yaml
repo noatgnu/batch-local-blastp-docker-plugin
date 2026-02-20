@@ -1,0 +1,142 @@
+plugin:
+  id: "batch-local-blastp-docker"
+  name: "Batch Local BLASTP Analysis (Docker)"
+  description: "Performs batch BLASTP analysis on peptide sequences against user-provided protein databases. Containerized version with NCBI BLAST+ included. Supports FASTA files or URLs, creates BLAST databases automatically, and aggregates results."
+  version: "1.0.0"
+  author: "Toan Phung"
+  category: "proteomics"
+  subcategory: "blast"
+  icon: "manage_search"
+  repository: "https://github.com/noatgnu/batch-local-blastp-docker-plugin"
+
+runtime:
+  environments: ["docker"]
+  entrypoint: "blastp_runner.py"
+  docker:
+    dockerfile: "Dockerfile"
+
+inputs:
+  - name: "peptide_file"
+    label: "Peptide Sequences File"
+    type: "file"
+    required: true
+    accept: ".csv,.tsv,.txt"
+    description: "File containing peptide sequences to search"
+
+  - name: "sequence_column"
+    label: "Sequence Column"
+    type: "text"
+    required: false
+    default: "Stripped.Sequence"
+    description: "Column name containing peptide sequences"
+
+  - name: "database_fasta"
+    label: "Database FASTA File"
+    type: "file"
+    required: false
+    accept: ".fasta,.fa,.faa,.fasta.gz,.fa.gz,.faa.gz,.gz"
+    description: "Local FASTA file to use as BLAST database. Supports uncompressed (.fasta, .fa, .faa) or gzip-compressed (.gz) files. Either this or Database URL must be provided."
+
+  - name: "database_url"
+    label: "Database URL"
+    type: "text"
+    required: false
+    placeholder: "https://ftp.uniprot.org/pub/databases/uniprot/..."
+    description: "URL to download FASTA file (supports .gz compressed files). Either this or Database FASTA File must be provided."
+
+  - name: "database_name"
+    label: "Database Name"
+    type: "text"
+    required: false
+    default: "custom_db"
+    description: "Name for the created BLAST database"
+
+  - name: "evalue"
+    label: "E-value Threshold"
+    type: "number"
+    required: false
+    default: 0.001
+    min: 0
+    max: 10
+    step: 0.0001
+    description: "Maximum E-value for reported hits"
+
+  - name: "max_hits"
+    label: "Max Hits per Query"
+    type: "number"
+    required: false
+    default: 10
+    min: 1
+    max: 100
+    step: 1
+    description: "Maximum number of hits to report per query sequence"
+
+  - name: "min_identity"
+    label: "Minimum Identity (%)"
+    type: "number"
+    required: false
+    default: 0
+    min: 0
+    max: 100
+    step: 1
+    description: "Filter out hits below this percent identity"
+
+  - name: "num_threads"
+    label: "Number of Threads"
+    type: "number"
+    required: false
+    default: 4
+    min: 1
+    max: 32
+    step: 1
+    description: "Number of threads for BLASTP execution"
+
+outputs:
+  - name: "aggregated_results"
+    path: "aggregated_results.tsv"
+    type: "data"
+    description: "All BLAST hits with parsed annotations"
+    format: "tsv"
+
+  - name: "top_hits"
+    path: "top_hits.tsv"
+    type: "data"
+    description: "Best hit per query sequence (by bit score)"
+    format: "tsv"
+
+  - name: "high_confidence"
+    path: "high_identity_hits.tsv"
+    type: "data"
+    description: "Hits with 70% or higher identity"
+    format: "tsv"
+
+  - name: "summary_report"
+    path: "summary_report.txt"
+    type: "report"
+    description: "Summary statistics and analysis report"
+    format: "txt"
+
+  - name: "gene_summary"
+    path: "gene_summary.tsv"
+    type: "data"
+    description: "Top genes ranked by hit count"
+    format: "tsv"
+
+execution:
+  outputDir: "--output_dir"
+  argsMapping:
+    peptide_file: "--peptide_file"
+    sequence_column: "--sequence_column"
+    database_fasta: "--database_fasta"
+    database_url: "--database_url"
+    database_name: "--database_name"
+    evalue: "--evalue"
+    max_hits: "--max_hits"
+    min_identity: "--min_identity"
+    num_threads: "--num_threads"
+
+example:
+  enabled: false
+
+diagram:
+  enabled: true

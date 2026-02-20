@@ -1,0 +1,121 @@
+# Slivka service configuration for batch-local-blastp-docker
+# Generated from Cauldron plugin format
+#
+# For file inputs that reference large databases (e.g., FASTA databases),
+# consider configuring them as environment variables pointing to shared storage:
+#   env:
+#     DATABASE_PATH: "${SLIVKA_HOME}/databases/uniref90.fasta"
+# Then reference in args as: arg: "--db=${DATABASE_PATH}"
+
+slivka-version: "0.8"
+name: batch-local-blastp-docker
+description: Performs batch BLASTP analysis on peptide sequences against user-provided protein databases. Containerized version with NCBI BLAST+ included. Supports FASTA files or URLs, creates BLAST databases automatically, and aggregates results.
+author: Toan Phung
+version: "1.0.0"
+license: MIT
+classifiers:
+  - "Topic :: Scientific/Engineering :: Bio-Informatics"
+
+parameters:
+  peptide_file:
+    name: "Peptide Sequences File"
+    description: "File containing peptide sequences to search"
+    type: file
+    required: true
+    media-type: text/csv
+  sequence_column:
+    name: "Sequence Column"
+    description: "Column name containing peptide sequences"
+    type: text
+    default: Stripped.Sequence
+  database_fasta:
+    name: "Database FASTA File"
+    description: "Local FASTA file to use as BLAST database. Supports uncompressed (.fasta, .fa, .faa) or gzip-compressed (.gz) files. Either this or Database URL must be provided."
+    type: file
+    media-type: application/fasta
+  database_url:
+    name: "Database URL"
+    description: "URL to download FASTA file (supports .gz compressed files). Either this or Database FASTA File must be provided."
+    type: text
+  database_name:
+    name: "Database Name"
+    description: "Name for the created BLAST database"
+    type: text
+    default: custom_db
+  evalue:
+    name: "E-value Threshold"
+    description: "Maximum E-value for reported hits"
+    type: float
+    default: 0.001
+    min: 0
+    max: 10
+  max_hits:
+    name: "Max Hits per Query"
+    description: "Maximum number of hits to report per query sequence"
+    type: float
+    default: 10
+    min: 1
+    max: 100
+  min_identity:
+    name: "Minimum Identity (%)"
+    description: "Filter out hits below this percent identity"
+    type: float
+    default: 0
+    min: 0
+    max: 100
+  num_threads:
+    name: "Number of Threads"
+    description: "Number of threads for BLASTP execution"
+    type: float
+    default: 4
+    min: 1
+    max: 32
+
+command:
+  - blastp_runner.py
+
+args:
+  peptide_file:
+    arg: "--peptide_file=$(value)"
+    symlink: "peptide_file"
+  sequence_column:
+    arg: "--sequence_column=$(value)"
+  database_fasta:
+    arg: "--database_fasta=$(value)"
+    symlink: "database_fasta"
+  database_url:
+    arg: "--database_url=$(value)"
+  database_name:
+    arg: "--database_name=$(value)"
+  evalue:
+    arg: "--evalue=$(value)"
+  max_hits:
+    arg: "--max_hits=$(value)"
+  min_identity:
+    arg: "--min_identity=$(value)"
+  num_threads:
+    arg: "--num_threads=$(value)"
+  _output_dir:
+    arg: "--output_dir=."
+
+outputs:
+  aggregated_results:
+    path: "aggregated_results.tsv"
+    media-type: text/tab-separated-values
+  top_hits:
+    path: "top_hits.tsv"
+    media-type: text/tab-separated-values
+  high_confidence:
+    path: "high_identity_hits.tsv"
+    media-type: text/tab-separated-values
+  summary_report:
+    path: "summary_report.txt"
+    media-type: text/plain
+  gene_summary:
+    path: "gene_summary.tsv"
+    media-type: text/tab-separated-values
+
+execution:
+  runners:
+    default:
+      type: SlivkaQueueRunner
